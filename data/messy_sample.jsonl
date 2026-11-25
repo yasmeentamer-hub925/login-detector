@@ -1,0 +1,5 @@
+{"event_id": "evt-0001", "timestamp": "2026-11-02T09:00:00Z", "username": "alice", "source_ip": "192.0.2.10", "result": "success", "host": "lab-server-01"}
+{"event_id": "evt-0002", "timestamp": "2026-11-02T09:01:00Z", "username": "bob", "source_ip": "192.0.2.11", "result": "fail
+{"event_id": "evt-0003", "timestamp": "2026-11-02T09:02:00Z", "source_ip": "192.0.2.12", "result": "failure", "host": "lab-server-01"}
+{"event_id": "evt-0004", "timestamp": "yesterday", "username": "dave", "source_ip": "192.0.2.13", "result": "failure", "host": "lab-server-01"}
+{"event_id": "evt-0005", "timestamp": "2026-11-02T09:04:00Z", "username": "erin", "source_ip": "192.0.2.10", "result": "maybe", "host": "lab-server-01"}

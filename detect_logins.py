@@ -1,11 +1,18 @@
 import json
 
 events = []
+rejected = []
 
-with open("data/auth_events.jsonl", "r") as f:
-    for line in f:
-        event = json.loads(line)
+with open("data/messy_sample.jsonl", "r") as f:
+    for line_number, line in enumerate(f, start=1):
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            rejected.append({"line": line_number, "reason": "invalid JSON"})
+            continue
         events.append(event)
 
-print("Loaded", len(events), "events")
-print("First event:", events[0])
+print("Accepted:", len(events))
+print("Rejected:", len(rejected))
+for r in rejected:
+    print("  Line", r["line"], "-", r["reason"])
