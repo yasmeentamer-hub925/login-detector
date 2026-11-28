@@ -1,3 +1,4 @@
+from datetime import datetime
 import json
 
 REQUIRED_FIELDS = ["event_id", "timestamp", "username", "source_ip", "result", "host"]
@@ -23,6 +24,12 @@ with open("data/messy_sample.jsonl", "r") as f:
 
         if event["result"] not in ["success", "failure"]:
             rejected.append({"line": line_number, "reason": "___"})
+            continue
+
+        try:
+            event["time"] = datetime.strptime(event["timestamp"], "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            rejected.append({"line": line_number, "reason": "invalid timestamp"})
             continue
 
         events.append(event)
