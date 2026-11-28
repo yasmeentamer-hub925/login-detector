@@ -20,6 +20,11 @@ with open("data/messy_sample.jsonl", "r") as f:
         if missing:
             rejected.append({"line": line_number, "reason": "missing fields: " + ", ".join(missing)})
             continue
+
+        if event["result"] not in ["success", "failure"]:
+            rejected.append({"line": line_number, "reason": "___"})
+            continue
+
         events.append(event)
 
 print("Accepted:", len(events))
