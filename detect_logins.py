@@ -1,5 +1,7 @@
 import json
 
+REQUIRED_FIELDS = ["event_id", "timestamp", "username", "source_ip", "result", "host"]
+
 events = []
 rejected = []
 
@@ -9,6 +11,14 @@ with open("data/messy_sample.jsonl", "r") as f:
             event = json.loads(line)
         except json.JSONDecodeError:
             rejected.append({"line": line_number, "reason": "invalid JSON"})
+            continue
+
+        missing = []
+        for field in REQUIRED_FIELDS:
+            if field not in event:
+                missing.append(field)
+        if missing:
+            rejected.append({"line": line_number, "reason": "missing fields: " + ", ".join(missing)})
             continue
         events.append(event)
 
