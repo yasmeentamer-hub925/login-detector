@@ -1,12 +1,12 @@
 import json
-from datetime import datetime          # NEW (part 1)
+from datetime import datetime
 
 REQUIRED_FIELDS = ["event_id", "timestamp", "username", "source_ip", "result", "host"]
 
 events = []
 rejected = []
 
-with open("data/messy_sample.jsonl", "r") as f:
+with open("data/auth_events.jsonl", "r") as f:
     for line_number, line in enumerate(f, start=1):
         # Check 1: can I read this line?
         try:
@@ -29,7 +29,7 @@ with open("data/messy_sample.jsonl", "r") as f:
             rejected.append({"line": line_number, "reason": "invalid result"})
             continue
 
-        # Check 4: is the timestamp a real time?          NEW (part 2)
+        # Check 4: is the timestamp a real time?
         try:
             event["time"] = datetime.strptime(event["timestamp"], "%Y-%m-%dT%H:%M:%SZ")
         except ValueError:
@@ -37,6 +37,13 @@ with open("data/messy_sample.jsonl", "r") as f:
             continue
 
         events.append(event)
+
+
+# Put the good events in time order
+def get_time(e):
+    return e["time"]
+
+events.sort(key=get_time)
 
 print("Accepted:", len(events))
 print("Rejected:", len(rejected))
