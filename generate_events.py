@@ -73,6 +73,15 @@ events.append(make_event(t, "profile", "198.51.100.18", "success"))
 
 
 
+# PLANTED: brute force crossing the hour boundary
+cross_start = datetime(2026, 11, 2, 9, 58, 30)
+for k in range(5):
+    t = cross_start + timedelta(minutes=k)
+    events.append(make_event(t, "bob", "198.51.100.29", "failure"))
+
+
+
+
 
 # Put all events in time order, then number them
 events.sort(key=get_time)
@@ -99,6 +108,9 @@ answer_key = [
      "expected": "correlated finding"},
      {"scenario": "outside_working_hours", "username": "profile", "source_ip": "198.51.100.18", 
       "expected": "review finding"},
+      {"scenario": "brute_force_hour_boundary", "username": "bob", "source_ip": "198.51.100.29",
+     "expected": "repeated-failure finding"},
+
 ]
 
 with open("data/answer_key.json", "w") as f:

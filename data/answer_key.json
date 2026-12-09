@@ -28,5 +28,11 @@
     "username": "profile",
     "source_ip": "198.51.100.18",
     "expected": "review finding"
+  },
+  {
+    "scenario": "brute_force_hour_boundary",
+    "username": "bob",
+    "source_ip": "198.51.100.29",
+    "expected": "repeated-failure finding"
   }
 ]
