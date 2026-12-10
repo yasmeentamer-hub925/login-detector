@@ -38,7 +38,7 @@ for k in range(6):
     t = attack_start + timedelta(minutes=k)
     events.append(make_event(t, "carol", "198.51.100.23", "failure"))
 
-# PLANTED: ordinary mistake - dave fails twice, then succeeds (should NOT be flagged)
+
 # PLANTED: ordinary mistake - dave fails twice, then succeeds (should NOT be flagged)
 mistake_start = datetime(2026, 11, 2, 14, 0, 30)
 for k in range(2):
