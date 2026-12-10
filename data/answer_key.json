@@ -40,5 +40,11 @@
     "username": "erin",
     "source_ip": "198.51.100.40",
     "expected": "repeated-failure finding, not spraying"
+  },
+  {
+    "scenario": "under_threshold",
+    "username": "carol",
+    "source_ip": "198.51.100.___",
+    "expected": "no finding"
   }
 ]

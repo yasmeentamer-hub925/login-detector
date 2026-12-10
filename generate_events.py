@@ -89,6 +89,16 @@ for k in range(8):
 
 
 
+# PLANTED: just under threshold - 4 failures (should NOT be flagged)
+under_start = datetime(2026, 11, 2, 16, 0, 30)
+for k in range(4):
+    t = under_start + timedelta(minutes=k)
+    events.append(make_event(t, "carol", "198.51.100.33", "failure"))
+
+
+
+
+
 
 # Put all events in time order, then number them
 events.sort(key=get_time)
@@ -119,6 +129,8 @@ answer_key = [
      "expected": "repeated-failure finding"},
       {"scenario": "eight_attempts_one_account", "username": "erin", "source_ip": "198.51.100.40",
      "expected": "repeated-failure finding, not spraying"},
+     {"scenario": "under_threshold", "username": "carol", "source_ip": "198.51.100.___",
+     "expected": "no finding"},
 
 ]
 
