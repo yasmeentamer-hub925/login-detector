@@ -3,11 +3,12 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 REQUIRED_FIELDS = ["event_id", "timestamp", "username", "source_ip", "result", "host"]
+INPUT_FILE = "data/auth_events.jsonl"
 
 events = []
 rejected = []
 
-with open("data/auth_events.jsonl", "r") as f:
+with open(INPUT_FILE, "r") as f:
     for line_number, line in enumerate(f, start=1):
         # Check 1: can I read this line?
         try:
@@ -156,7 +157,7 @@ for c in correlated_findings:
 
 
 # Rule 4: successful login outside working hours (review only)
-TIMEZONE = ZoneInfo("UTC")
+TIMEZONE = ZoneInfo("America/New_York")   # EXPERIMENT: was "UTC"
 WORK_START = 8    # 8:00
 WORK_END = 18     # 18:00 (6 PM)
 
@@ -176,5 +177,7 @@ for e in events:
             })
 
 print("Outside-working-hours findings:", len(review_findings))
-for r in review_findings:
+for r in review_findings[:5]:
     print(" ", r["username"], "from", r["source_ip"], "at", r["local_time"])
+if len(review_findings) > 5:
+    print("  ...and", len(review_findings) - 5, "more")
