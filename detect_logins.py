@@ -126,3 +126,31 @@ for ip, group in ip_failures.items():
 print("Spraying findings:", len(spray_findings))
 for f in spray_findings:
     print(" ", f["source_ip"], "failed against", f["account_count"], "accounts")
+
+
+
+    # Rule 3: success after repeated failures
+correlated_findings = []
+for f in findings:
+    key = (f["username"], f["source_ip"])
+    last_failure_time = failures[key][-1]["time"]
+    for e in events:
+        if (e["result"] == "success"
+                and e["username"] == f["username"]
+                and e["source_ip"] == f["source_ip"]
+                and e["time"] > last_failure_time
+                and e["time"] - last_failure_time <= WINDOW):
+            correlated_findings.append({
+                "rule": "success_after_repeated_failures",
+                "username": f["username"],
+                "source_ip": f["source_ip"],
+                "failure_count": f["failure_count"],
+                "evidence_event_ids": f["evidence_event_ids"] + [e["event_id"]],
+                "explanation": f"{f['failure_count']} failed logins were followed by a successful login for the same account and source IP.",
+                "next_step": "Verify whether the activity was expected and review activity after the successful login.",
+            })
+            break
+
+print("Success-after-failures findings:", len(correlated_findings))
+for c in correlated_findings:
+    print(" ", c["username"], "from", c["source_ip"], "-", c["explanation"])
