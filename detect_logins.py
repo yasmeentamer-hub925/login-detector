@@ -1,5 +1,6 @@
 import json
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 REQUIRED_FIELDS = ["event_id", "timestamp", "username", "source_ip", "result", "host"]
 
@@ -90,8 +91,7 @@ for f in findings:
     print(" ", f["username"], "from", f["source_ip"], "-", f["failure_count"], "failures")
 
 
-
-    # Group failures by source_ip only
+# Group failures by source_ip only
 ip_failures = {}
 for e in events:
     if e["result"] == "failure":
@@ -128,8 +128,7 @@ for f in spray_findings:
     print(" ", f["source_ip"], "failed against", f["account_count"], "accounts")
 
 
-
-    # Rule 3: success after repeated failures
+# Rule 3: success after repeated failures
 correlated_findings = []
 for f in findings:
     key = (f["username"], f["source_ip"])
@@ -154,3 +153,28 @@ for f in findings:
 print("Success-after-failures findings:", len(correlated_findings))
 for c in correlated_findings:
     print(" ", c["username"], "from", c["source_ip"], "-", c["explanation"])
+
+
+# Rule 4: successful login outside working hours (review only)
+TIMEZONE = ZoneInfo("UTC")
+WORK_START = 8    # 8:00
+WORK_END = 18     # 18:00 (6 PM)
+
+review_findings = []
+for e in events:
+    if e["result"] == "success":
+        local_time = e["time"].replace(tzinfo=ZoneInfo("UTC")).astimezone(TIMEZONE)
+        if local_time.hour < WORK_START or local_time.hour >= WORK_END:
+            review_findings.append({
+                "rule": "outside_working_hours",
+                "username": e["username"],
+                "source_ip": e["source_ip"],
+                "local_time": local_time.strftime("%Y-%m-%d %H:%M %Z"),
+                "evidence_event_ids": [e["event_id"]],
+                "explanation": "Successful login outside configured working hours. This does not establish compromise.",
+                "next_step": "Confirm with the user whether the login was expected.",
+            })
+
+print("Outside-working-hours findings:", len(review_findings))
+for r in review_findings:
+    print(" ", r["username"], "from", r["source_ip"], "at", r["local_time"])
