@@ -1,14 +1,24 @@
+import argparse
 import json
+import os
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
-REQUIRED_FIELDS = ["event_id", "timestamp", "username", "source_ip", "result", "host"]
-INPUT_FILE = "data/auth_events.jsonl"
+# ---------- Command-line options ----------
+parser = argparse.ArgumentParser(description="Detect suspicious login activity in authentication logs.")
+parser.add_argument("--input", default="data/auth_events.jsonl", help="Path to the JSON Lines log file")
+parser.add_argument("--output", default="reports/findings.json", help="Where to save the findings report")
+parser.add_argument("--threshold", type=int, default=5, help="Failures needed for a brute-force finding")
+parser.add_argument("--timezone", default="UTC", help="Company time zone for working-hours checks")
+args = parser.parse_args()
 
+REQUIRED_FIELDS = ["event_id", "timestamp", "username", "source_ip", "result", "host"]
+
+# ---------- Load and validate events ----------
 events = []
 rejected = []
 
-with open(INPUT_FILE, "r") as f:
+with open(args.input, "r") as f:
     for line_number, line in enumerate(f, start=1):
         # Check 1: can I read this line?
         try:
@@ -47,13 +57,8 @@ def get_time(e):
 
 events.sort(key=get_time)
 
-print("Accepted:", len(events))
-print("Rejected:", len(rejected))
-for r in rejected:
-    print("  Line", r["line"], "-", r["reason"])
 
-
-# Group failures by (username, source_ip)
+# ---------- Group failures by (username, source_ip) ----------
 failures = {}
 for e in events:
     if e["result"] == "failure":
@@ -62,11 +67,9 @@ for e in events:
             failures[key] = []
         failures[key].append(e)
 
-print("Folders:", len(failures))
 
-
-# Rule 1: repeated failures (brute force)
-THRESHOLD = 5
+# ---------- Rule 1: repeated failures (brute force) ----------
+THRESHOLD = args.threshold
 WINDOW = timedelta(minutes=10)
 
 findings = []
@@ -84,15 +87,13 @@ for key, group in failures.items():
                 "source_ip": key[1],
                 "failure_count": len(in_window),
                 "evidence_event_ids": [e["event_id"] for e in in_window],
+                "explanation": f"{len(in_window)} failed logins for the same account and source IP within 10 minutes.",
+                "next_step": "Check whether the account was accessed and consider blocking the source IP.",
             })
             break
 
-print("Brute-force findings:", len(findings))
-for f in findings:
-    print(" ", f["username"], "from", f["source_ip"], "-", f["failure_count"], "failures")
 
-
-# Group failures by source_ip only
+# ---------- Rule 2: password spraying ----------
 ip_failures = {}
 for e in events:
     if e["result"] == "failure":
@@ -101,8 +102,6 @@ for e in events:
             ip_failures[ip] = []
         ip_failures[ip].append(e)
 
-
-# Rule 2: password spraying (one IP, many different accounts)
 SPRAY_THRESHOLD = 8
 
 spray_findings = []
@@ -121,15 +120,13 @@ for ip, group in ip_failures.items():
                 "account_count": len(usernames),
                 "accounts": sorted(usernames),
                 "evidence_event_ids": [e["event_id"] for e in in_window],
+                "explanation": f"One IP failed against {len(usernames)} different accounts within 10 minutes.",
+                "next_step": "Block the source IP and check whether any targeted account had a successful login.",
             })
             break
 
-print("Spraying findings:", len(spray_findings))
-for f in spray_findings:
-    print(" ", f["source_ip"], "failed against", f["account_count"], "accounts")
 
-
-# Rule 3: success after repeated failures
+# ---------- Rule 3: success after repeated failures ----------
 correlated_findings = []
 for f in findings:
     key = (f["username"], f["source_ip"])
@@ -151,13 +148,9 @@ for f in findings:
             })
             break
 
-print("Success-after-failures findings:", len(correlated_findings))
-for c in correlated_findings:
-    print(" ", c["username"], "from", c["source_ip"], "-", c["explanation"])
 
-
-# Rule 4: successful login outside working hours (review only)
-TIMEZONE = ZoneInfo("America/New_York")   # EXPERIMENT: was "UTC"
+# ---------- Rule 4: successful login outside working hours ----------
+TIMEZONE = ZoneInfo(args.timezone)
 WORK_START = 8    # 8:00
 WORK_END = 18     # 18:00 (6 PM)
 
@@ -176,8 +169,39 @@ for e in events:
                 "next_step": "Confirm with the user whether the login was expected.",
             })
 
-print("Outside-working-hours findings:", len(review_findings))
-for r in review_findings[:5]:
-    print(" ", r["username"], "from", r["source_ip"], "at", r["local_time"])
-if len(review_findings) > 5:
-    print("  ...and", len(review_findings) - 5, "more")
+
+# ---------- Save the JSON report ----------
+all_findings = findings + spray_findings + correlated_findings + review_findings
+
+report = {
+    "input_file": args.input,
+    "settings": {"threshold": THRESHOLD, "window_minutes": 10, "timezone": args.timezone},
+    "events_accepted": len(events),
+    "events_rejected": len(rejected),
+    "rejected_lines": rejected,
+    "findings": all_findings,
+}
+
+os.makedirs(os.path.dirname(args.output), exist_ok=True)
+with open(args.output, "w") as f:
+    json.dump(report, f, indent=2)
+
+
+# ---------- Readable terminal summary ----------
+print("=" * 50)
+print("LOGIN DETECTOR REPORT")
+print("=" * 50)
+print("Input file:       ", args.input)
+print("Events accepted:  ", len(events))
+print("Events rejected:  ", len(rejected))
+print()
+print("Brute force:              ", len(findings))
+print("Password spraying:        ", len(spray_findings))
+print("Success after failures:   ", len(correlated_findings))
+print("Outside working hours:    ", len(review_findings))
+print()
+for f in all_findings:
+    who = f.get("username", f["source_ip"])
+    print(f"[{f['rule']}] {who}: {f['explanation']}")
+print()
+print("Full report saved to:", args.output)

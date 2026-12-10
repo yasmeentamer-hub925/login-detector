@@ -1,0 +1,137 @@
+{
+  "input_file": "data/auth_events.jsonl",
+  "settings": {
+    "threshold": 5,
+    "window_minutes": 10,
+    "timezone": "UTC"
+  },
+  "events_accepted": 544,
+  "events_rejected": 0,
+  "rejected_lines": [],
+  "findings": [
+    {
+      "rule": "repeated_failures",
+      "username": "bob",
+      "source_ip": "198.51.100.29",
+      "failure_count": 5,
+      "evidence_event_ids": [
+        "evt-0060",
+        "evt-0062",
+        "evt-0064",
+        "evt-0066",
+        "evt-0068"
+      ],
+      "explanation": "5 failed logins for the same account and source IP within 10 minutes.",
+      "next_step": "Check whether the account was accessed and consider blocking the source IP."
+    },
+    {
+      "rule": "repeated_failures",
+      "username": "carol",
+      "source_ip": "198.51.100.23",
+      "failure_count": 6,
+      "evidence_event_ids": [
+        "evt-0127",
+        "evt-0129",
+        "evt-0131",
+        "evt-0133",
+        "evt-0135",
+        "evt-0137"
+      ],
+      "explanation": "6 failed logins for the same account and source IP within 10 minutes.",
+      "next_step": "Check whether the account was accessed and consider blocking the source IP."
+    },
+    {
+      "rule": "repeated_failures",
+      "username": "admin",
+      "source_ip": "198.51.100.21",
+      "failure_count": 6,
+      "evidence_event_ids": [
+        "evt-0193",
+        "evt-0195",
+        "evt-0197",
+        "evt-0199",
+        "evt-0201",
+        "evt-0203"
+      ],
+      "explanation": "6 failed logins for the same account and source IP within 10 minutes.",
+      "next_step": "Check whether the account was accessed and consider blocking the source IP."
+    },
+    {
+      "rule": "repeated_failures",
+      "username": "erin",
+      "source_ip": "198.51.100.40",
+      "failure_count": 8,
+      "evidence_event_ids": [
+        "evt-0393",
+        "evt-0395",
+        "evt-0397",
+        "evt-0399",
+        "evt-0401",
+        "evt-0403",
+        "evt-0405",
+        "evt-0407"
+      ],
+      "explanation": "8 failed logins for the same account and source IP within 10 minutes.",
+      "next_step": "Check whether the account was accessed and consider blocking the source IP."
+    },
+    {
+      "rule": "password_spraying",
+      "source_ip": "198.51.100.30",
+      "account_count": 10,
+      "accounts": [
+        "account",
+        "admin",
+        "alice",
+        "bob",
+        "carol",
+        "dave",
+        "erin",
+        "main",
+        "profile",
+        "test"
+      ],
+      "evidence_event_ids": [
+        "evt-0260",
+        "evt-0261",
+        "evt-0263",
+        "evt-0265",
+        "evt-0266",
+        "evt-0268",
+        "evt-0270",
+        "evt-0271",
+        "evt-0273",
+        "evt-0275"
+      ],
+      "explanation": "One IP failed against 10 different accounts within 10 minutes.",
+      "next_step": "Block the source IP and check whether any targeted account had a successful login."
+    },
+    {
+      "rule": "success_after_repeated_failures",
+      "username": "admin",
+      "source_ip": "198.51.100.21",
+      "failure_count": 6,
+      "evidence_event_ids": [
+        "evt-0193",
+        "evt-0195",
+        "evt-0197",
+        "evt-0199",
+        "evt-0201",
+        "evt-0203",
+        "evt-0205"
+      ],
+      "explanation": "6 failed logins were followed by a successful login for the same account and source IP.",
+      "next_step": "Verify whether the activity was expected and review activity after the successful login."
+    },
+    {
+      "rule": "outside_working_hours",
+      "username": "profile",
+      "source_ip": "198.51.100.18",
+      "local_time": "2026-11-02 21:00 UTC",
+      "evidence_event_ids": [
+        "evt-0544"
+      ],
+      "explanation": "Successful login outside configured working hours. This does not establish compromise.",
+      "next_step": "Confirm with the user whether the login was expected."
+    }
+  ]
+}
