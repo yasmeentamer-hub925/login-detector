@@ -80,6 +80,13 @@ for k in range(5):
     events.append(make_event(t, "bob", "198.51.100.29", "failure"))
 
 
+# PLANTED: 8 attempts against one account (should be brute force, NOT spraying)
+eight_start = datetime(2026, 11, 2, 15, 0, 30)
+for k in range(8):
+    t = eight_start + timedelta(minutes=k)
+    events.append(make_event(t, "erin", "198.51.100.40", "failure"))
+
+
 
 
 
@@ -110,6 +117,8 @@ answer_key = [
       "expected": "review finding"},
       {"scenario": "brute_force_hour_boundary", "username": "bob", "source_ip": "198.51.100.29",
      "expected": "repeated-failure finding"},
+      {"scenario": "eight_attempts_one_account", "username": "erin", "source_ip": "198.51.100.40",
+     "expected": "repeated-failure finding, not spraying"},
 
 ]
 

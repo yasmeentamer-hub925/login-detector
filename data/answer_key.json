@@ -34,5 +34,11 @@
     "username": "bob",
     "source_ip": "198.51.100.29",
     "expected": "repeated-failure finding"
+  },
+  {
+    "scenario": "eight_attempts_one_account",
+    "username": "erin",
+    "source_ip": "198.51.100.40",
+    "expected": "repeated-failure finding, not spraying"
   }
 ]
