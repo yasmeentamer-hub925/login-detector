@@ -88,3 +88,41 @@ for key, group in failures.items():
 print("Brute-force findings:", len(findings))
 for f in findings:
     print(" ", f["username"], "from", f["source_ip"], "-", f["failure_count"], "failures")
+
+
+
+    # Group failures by source_ip only
+ip_failures = {}
+for e in events:
+    if e["result"] == "failure":
+        ip = e["source_ip"]
+        if ip not in ip_failures:
+            ip_failures[ip] = []
+        ip_failures[ip].append(e)
+
+
+# Rule 2: password spraying (one IP, many different accounts)
+SPRAY_THRESHOLD = 8
+
+spray_findings = []
+for ip, group in ip_failures.items():
+    for i in range(len(group)):
+        start_time = group[i]["time"]
+        in_window = []
+        for e in group[i:]:
+            if e["time"] - start_time <= WINDOW:
+                in_window.append(e)
+        usernames = set(e["username"] for e in in_window)
+        if len(usernames) >= SPRAY_THRESHOLD:
+            spray_findings.append({
+                "rule": "password_spraying",
+                "source_ip": ip,
+                "account_count": len(usernames),
+                "accounts": sorted(usernames),
+                "evidence_event_ids": [e["event_id"] for e in in_window],
+            })
+            break
+
+print("Spraying findings:", len(spray_findings))
+for f in spray_findings:
+    print(" ", f["source_ip"], "failed against", f["account_count"], "accounts")
