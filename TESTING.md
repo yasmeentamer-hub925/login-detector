@@ -4,16 +4,16 @@
 
 | Test | What it checks | Result |
 |---|---|---|
-| Planted brute force (carol, 6 failures) | Repeated-failure rule | ✅ Detected |
-| Brute force crossing an hour (bob, 9:58–10:02, 5 failures) | Rolling window across hour boundary; exactly at threshold | ✅ Detected |
-| 8 attempts against one account (erin) | Brute force vs. spraying distinction | ✅ Detected as brute force, not spraying |
-| Just under threshold (4 failures) | Threshold boundary | ✅ Not flagged |
-| Password spraying (1 IP, 10 accounts) | Multiple-account rule | ✅ Detected |
-| Success after failures (admin, 6 failures then success) | Correlation rule | ✅ Detected |
-| Successful login at 21:00 UTC (profile) | Working-hours rule | ✅ Flagged for review |
-| Ordinary password mistake (dave, 2 failures then success) | False positive check | ✅ Not flagged |
-| Messy log (broken JSON, missing field, bad timestamp, invalid result) | Input validation | ✅ 1 accepted, 4 rejected with reasons |
-| Out-of-order events (5 scrambled failures) | Sorting before detection | ✅ Detected |
+| Planted brute force (carol, 6 failures) | Repeated-failure rule |  Detected |
+| Brute force crossing an hour (bob, 9:58–10:02, 5 failures) | Rolling window across hour boundary; exactly at threshold |  Detected |
+| 8 attempts against one account (erin) | Brute force vs. spraying distinction |  Detected as brute force, not spraying |
+| Just under threshold (4 failures) | Threshold boundary |  Not flagged |
+| Password spraying (1 IP, 10 accounts) | Multiple-account rule |  Detected |
+| Success after failures (admin, 6 failures then success) | Correlation rule |  Detected |
+| Successful login at 21:00 UTC (profile) | Working-hours rule |  Flagged for review |
+| Ordinary password mistake (dave, 2 failures then success) | False positive check |  Not flagged |
+| Messy log (broken JSON, missing field, bad timestamp, invalid result) | Input validation |  1 accepted, 4 rejected with reasons |
+| Out-of-order events (5 scrambled failures) | Sorting before detection |  Detected |
 
 ## Time zone experiment
 
