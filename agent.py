@@ -8,7 +8,7 @@ load_dotenv()
 client = Anthropic()
 
 MODEL = "claude-haiku-5-5"
-MAX_STEPS = 6  # guardrail: the agent can take at most 6 rounds
+MAX_STEPS = 8  # guardrail: the agent can take at most 6 rounds
 
 # ---------- Choose which finding to investigate ----------
 parser = argparse.ArgumentParser(description="AI agent that triages a login finding.")
@@ -67,7 +67,10 @@ def run_tool(name, tool_input):
               lines.append(f"{e['event_id']} {e['timestamp']} {e['username']} {e['source_ip']} {e['result']}")
     if not lines:
         return "No events found."
-    return "\n".join(lines)
+    failures = sum(1 for e in events if e["result"] == "failure")
+    successes = sum(1 for e in events if e["result"] == "success")
+    summary = f"TOTAL: {len(events)} events ({failures} failures, {successes} successes)\n"
+    return summary + "\n".join(lines)
 
 
 # ---------- The agent loop ----------
@@ -80,7 +83,7 @@ finished = False
 for step in range(MAX_STEPS):
     response = client.messages.create(
         model=MODEL,
-        max_tokens=2000,
+        max_tokens=6000,
         system="You are a security analyst. Follow these instructions:\n\n" + skill_text,
         tools=tools,
         messages=messages,
@@ -114,3 +117,5 @@ print("\n===== TRIAGE REPORT =====\n")
 for block in response.content:
     if block.type == "text":
         print(block.text)
+
+print("(stop reason:", response.stop_reason + ")\n")

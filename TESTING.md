@@ -43,3 +43,15 @@ positives (normal morning logins flagged) and a false negative (the real anomaly
 
 Thresholds in this project (5 failures, 8 accounts, 10 minutes) are learning defaults,
 not production recommendations.
+
+## AI agent testing
+
+- The triage agent correctly chose its own tools, followed the triage skill
+  (High/Urgent for admin), and connected related attacks across accounts.
+- **Counting errors:** in early runs, the agent miscounted failures (e.g., 10 instead of 8).
+  I added exact totals computed by Python to each tool result, which fixed 3 of 4 counts.
+  One count was still off by one, because the agent counted a subset of events itself.
+  Lesson: AI triage reports must be verified by an analyst; counts should come from code.
+- **Missed leads:** in one run, the agent noted a related IP but didn't investigate it.
+- **Step limits:** with a low token/step limit, the agent stopped before writing its report.
+  Raising the limits fixed it, but it's a tradeoff between completeness and cost.
