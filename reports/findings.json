@@ -5,7 +5,7 @@
     "window_minutes": 10,
     "timezone": "UTC"
   },
-  "events_accepted": 544,
+  "events_accepted": 545,
   "events_rejected": 0,
   "rejected_lines": [],
   "findings": [
@@ -62,14 +62,14 @@
       "source_ip": "198.51.100.40",
       "failure_count": 8,
       "evidence_event_ids": [
-        "evt-0393",
-        "evt-0395",
-        "evt-0397",
-        "evt-0399",
-        "evt-0401",
-        "evt-0403",
-        "evt-0405",
-        "evt-0407"
+        "evt-0394",
+        "evt-0396",
+        "evt-0398",
+        "evt-0400",
+        "evt-0402",
+        "evt-0404",
+        "evt-0406",
+        "evt-0408"
       ],
       "explanation": "8 failed logins for the same account and source IP within 10 minutes.",
       "next_step": "Check whether the account was accessed and consider blocking the source IP."
@@ -91,16 +91,16 @@
         "test"
       ],
       "evidence_event_ids": [
-        "evt-0260",
         "evt-0261",
-        "evt-0263",
-        "evt-0265",
+        "evt-0262",
+        "evt-0264",
         "evt-0266",
-        "evt-0268",
-        "evt-0270",
+        "evt-0267",
+        "evt-0269",
         "evt-0271",
-        "evt-0273",
-        "evt-0275"
+        "evt-0272",
+        "evt-0274",
+        "evt-0276"
       ],
       "explanation": "One IP failed against 10 different accounts within 10 minutes.",
       "next_step": "Block the source IP and check whether any targeted account had a successful login."
@@ -128,7 +128,7 @@
       "source_ip": "198.51.100.18",
       "local_time": "2026-11-02 21:00 UTC",
       "evidence_event_ids": [
-        "evt-0544"
+        "evt-0545"
       ],
       "explanation": "Successful login outside configured working hours. This does not establish compromise.",
       "next_step": "Confirm with the user whether the login was expected."

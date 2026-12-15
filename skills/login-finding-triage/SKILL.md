@@ -26,8 +26,5 @@ description: Investigates logins (brute force, password spraying, odd-hour, and 
    - **Low:** odd-hour login with no other warning signs
    - Raise the severity one level if the target is an admin account. If it is already High, keep it High and mark it urgent.
 
-
 5. **Write the triage report**
    - Include the severity, the reason for suspicion, and recommended next steps.
-
-   
